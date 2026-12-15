@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Endpoints are entered by the user and may be plain HTTP on the home network
+     (e.g. http://homeassistant.local:8123), so cleartext is allowed. The editor warns about it. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
