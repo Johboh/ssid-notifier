@@ -86,6 +86,14 @@ class HttpSender(
 
     companion object {
         const val CALL_TIMEOUT_MS = 20_000L
+
+        /**
+         * Whether [error] means Android refused to bind the socket to the requested network,
+         * e.g. "Binding socket to network 171 failed: EPERM", as happens under a VPN that
+         * doesn't allow bypassing.
+         */
+        fun isBindRefused(error: String?): Boolean =
+            error != null && error.contains("Binding socket to network", ignoreCase = true)
         private const val SNIPPET_BYTES = 500L
 
         private val TEXT = "text/plain; charset=utf-8".toMediaType()

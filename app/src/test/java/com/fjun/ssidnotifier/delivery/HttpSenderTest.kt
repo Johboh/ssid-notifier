@@ -121,4 +121,11 @@ class HttpSenderTest {
         assertFalse(result.success)
         assertTrue(result.error!!.startsWith("Invalid request"))
     }
+
+    @Test
+    fun recognizesRefusedNetworkBinding() {
+        assertTrue(HttpSender.isBindRefused("SocketException: Binding socket to network 171 failed: EPERM (Operation not permitted)"))
+        assertFalse(HttpSender.isBindRefused("SocketTimeoutException: failed to connect to /10.0.2.2"))
+        assertFalse(HttpSender.isBindRefused(null))
+    }
 }

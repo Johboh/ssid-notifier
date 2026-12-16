@@ -60,9 +60,20 @@ class DeliveryProcessor(
     }
 
     private suspend fun attempt(delivery: Delivery, trigger: String) {
-        val (network, route) = route(delivery)
+        var (network, route) = route(delivery)
         val startedAt = System.currentTimeMillis()
-        val result = sender.send(delivery.request, network)
+        var result = sender.send(delivery.request, network)
+        if (network != null && HttpSender.isBindRefused(result.error)) {
+            // Android refused to let the app use the Wi-Fi network directly. Send over the
+            // default network instead, in the same attempt, rather than failing every retry.
+            log.warn(
+                LogCategory.DELIVERY,
+                "$trigger: Android refused to send over the Wi-Fi network directly (${result.error}); " +
+                    "sending over the default network instead",
+            )
+            route = "default network (Wi-Fi refused)"
+            result = sender.send(delivery.request, null)
+        }
         val error = result.error?.let { error ->
             LocalNetwork.failureHint(context, delivery.request.url)?.let { "$error ($it)" } ?: error
         }
@@ -128,8 +139,17 @@ class DeliveryProcessor(
         }
     }
 
-    /** The connection's Wi-Fi network while it's still connected, otherwise the default network. */
+    /**
+     * The connection's Wi-Fi network while it's still connected, so the request doesn't go out
+     * over mobile data. Otherwise the default network.
+     *
+     * When a VPN is active, always the VPN (the default network): the endpoint may only be
+     * reachable through it, and a VPN that doesn't allow bypassing makes Android refuse sockets
+     * bound to the Wi-Fi network (EPERM). A VPN running over the Wi-Fi still uses the Wi-Fi.
+     */
     private fun route(delivery: Delivery): Pair<Network?, String> {
+        val active = connectivityManager.activeNetwork?.let { connectivityManager.getNetworkCapabilities(it) }
+        if (active?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true) return null to "VPN"
         val handle = delivery.networkHandle
         if (handle != null && delivery.bootCount == bootCount()) {
             val network = runCatching { Network.fromNetworkHandle(handle) }.getOrNull()
