@@ -13,9 +13,6 @@ nothing fails silently.
 Download the APK of the [latest release](https://github.com/Johboh/ssid-notifier/releases/latest) on the phone
 and open it. Android asks once if your browser may install apps. To update, do the same again.
 
-If Google Play Protect says that it hasn't seen the app before, choose *Scan app*: that is because the app comes
-from here and not from Google Play.
-
 ## What you can configure
 
 Each **rule** says what to send when the phone connects to one network:
