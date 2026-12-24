@@ -1,4 +1,5 @@
-# A tag such as v0.1.0 tests, builds and signs the app, and puts the APK in the GitHub release of that tag.
+# A tag such as v0.1.0 tests, builds and signs the app, and puts it in the GitHub release of that tag, from
+# which the app updates itself.
 # The signing key is in the secrets of the "release" environment, which only such tags can use.
 name: Release
 
@@ -26,6 +27,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+
+      - name: The changelog is ready
+        run: tools/release-files.py notes "${GITHUB_REF_NAME#v}" > "$RUNNER_TEMP/notes.md"
 
       - name: Test and build, without the key
         run: ./gradlew testDebugUnitTest assembleRelease
@@ -57,6 +61,7 @@ jobs:
           "$tools/apksigner" verify --print-certs "$APK" | tee "$RUNNER_TEMP/certs.txt"
           grep -q "certificate SHA-256 digest: $CERTIFICATE" "$RUNNER_TEMP/certs.txt"
           sha256sum "$APK" > SHA256SUMS
+          tools/release-files.py latest "$APK" "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$APK" > latest.json
 
       # A release made on the GitHub page exists already, and gets the files added.
       - name: Publish
@@ -64,7 +69,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "$APK" SHA256SUMS
+            gh release upload "$GITHUB_REF_NAME" "$APK" SHA256SUMS latest.json
           else
-            gh release create "$GITHUB_REF_NAME" "$APK" SHA256SUMS --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+            gh release create "$GITHUB_REF_NAME" "$APK" SHA256SUMS latest.json --verify-tag --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
           fi

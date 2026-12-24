@@ -1,4 +1,4 @@
-package com.fjun.ssidnotifier.ui.log
+package com.fjun.ssidnotifier.ui.settings
 
 import android.app.Application
 import androidx.lifecycle.ViewModel

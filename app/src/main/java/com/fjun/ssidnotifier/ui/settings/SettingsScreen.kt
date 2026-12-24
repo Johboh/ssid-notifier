@@ -1,4 +1,4 @@
-package com.fjun.ssidnotifier.ui.log
+package com.fjun.ssidnotifier.ui.settings
 
 import android.app.Application
 import androidx.compose.foundation.background
@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -26,6 +27,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -38,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -49,22 +52,28 @@ import com.fjun.ssidnotifier.data.DeliveryWithAttempts
 import com.fjun.ssidnotifier.data.LogEvent
 import com.fjun.ssidnotifier.data.LogLevel
 import com.fjun.ssidnotifier.msShort
+import com.fjun.ssidnotifier.system.AppSettings
 import com.fjun.ssidnotifier.ui.Formats
+import com.fjun.ssidnotifier.ui.SectionTitle
+import com.fjun.ssidnotifier.ui.update.VersionSetting
+import com.fjun.ssidnotifier.update.Updates
 
+/** The few settings there are, and below them the log. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LogScreen(onBack: () -> Unit) {
+fun SettingsScreen(updates: Updates, settings: AppSettings, onBack: () -> Unit) {
     val context = LocalContext.current
     val viewModel = viewModel { LogViewModel(context.applicationContext as Application) }
     val deliveries by viewModel.deliveries.collectAsStateWithLifecycle()
     val events by viewModel.events.collectAsStateWithLifecycle()
     val problemsOnly by viewModel.problemsOnly.collectAsStateWithLifecycle()
+    val updateCheck by settings.updateCheck.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(0) }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Log") },
+                title = { Text("Settings and log") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -74,6 +83,9 @@ fun LogScreen(onBack: () -> Unit) {
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
+            VersionSetting(updates, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            SwitchSetting("Check for updates when the app opens", updateCheck, settings::setUpdateCheck)
+            SectionTitle("Log", Modifier.padding(horizontal = 16.dp))
             PrimaryTabRow(selectedTabIndex = tab) {
                 Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Requests") })
                 Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Events") })
@@ -83,6 +95,21 @@ fun LogScreen(onBack: () -> Unit) {
                 else -> EventList(events, problemsOnly, viewModel::setProblemsOnly)
             }
         }
+    }
+}
+
+@Composable
+private fun SwitchSetting(title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .toggleable(checked, role = Role.Switch, onValueChange = onChange)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 

@@ -19,8 +19,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -63,7 +63,7 @@ import com.fjun.ssidnotifier.wifi.WifiReading
 fun HomeScreen(
     onAddRule: () -> Unit,
     onEditRule: (Long) -> Unit,
-    onOpenLog: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     val context = LocalContext.current
     val viewModel = viewModel { HomeViewModel(context.applicationContext as android.app.Application) }
@@ -85,8 +85,8 @@ fun HomeScreen(
             TopAppBar(
                 title = { Text("SSID Notifier") },
                 actions = {
-                    IconButton(onClick = onOpenLog) {
-                        Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Log")
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(Icons.Default.Settings, contentDescription = "Settings and log")
                     }
                 },
             )
@@ -110,7 +110,7 @@ fun HomeScreen(
                 item { Warnings(status, needsLocalNetwork, onChanged = viewModel::refreshStatus) }
             }
             item {
-                ActivityCard(latestDelivery, pendingCount, failedCount, onOpenLog)
+                ActivityCard(latestDelivery, pendingCount, failedCount, onOpenSettings)
             }
             item { SectionTitle("Rules") }
             val currentRules = rules
@@ -155,13 +155,13 @@ private fun WifiCard(wifi: WifiReading?, latestConnection: Connection?) {
 }
 
 @Composable
-private fun ActivityCard(latest: Delivery?, pendingCount: Int, failedCount: Int, onOpenLog: () -> Unit) {
+private fun ActivityCard(latest: Delivery?, pendingCount: Int, failedCount: Int, onOpenSettings: () -> Unit) {
     if (latest == null && pendingCount == 0 && failedCount == 0) return
     if (failedCount > 0) {
         WarningCard(
             title = "$failedCount request(s) failed in the last 7 days",
             text = "They were retried for a day and then given up on. See the log for details.",
-        ) { TextButton(onClick = onOpenLog) { Text("Open log") } }
+        ) { TextButton(onClick = onOpenSettings) { Text("Open log") } }
         return
     }
     Card(Modifier.fillMaxWidth()) {
@@ -180,7 +180,7 @@ private fun ActivityCard(latest: Delivery?, pendingCount: Int, failedCount: Int,
                 Text("$pendingCount request(s) waiting to be retried", style = MaterialTheme.typography.bodyMedium)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onOpenLog) { Text("Open log") }
+                TextButton(onClick = onOpenSettings) { Text("Open log") }
             }
         }
     }

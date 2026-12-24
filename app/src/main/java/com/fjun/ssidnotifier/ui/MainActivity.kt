@@ -8,10 +8,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.fjun.ssidnotifier.ssidNotifierApp
 import com.fjun.ssidnotifier.ui.edit.RuleEditScreen
 import com.fjun.ssidnotifier.ui.home.HomeScreen
-import com.fjun.ssidnotifier.ui.log.LogScreen
+import com.fjun.ssidnotifier.ui.settings.SettingsScreen
 import com.fjun.ssidnotifier.ui.theme.SsidNotifierTheme
+import com.fjun.ssidnotifier.ui.update.UpdateDialog
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -22,12 +24,14 @@ private object HomeRoute
 private data class EditRuleRoute(val ruleId: Long = 0)
 
 @Serializable
-private object LogRoute
+private object SettingsRoute
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val container = ssidNotifierApp.container
+        val updates = container.updates
         setContent {
             SsidNotifierTheme {
                 val navController = rememberNavController()
@@ -36,7 +40,7 @@ class MainActivity : ComponentActivity() {
                         HomeScreen(
                             onAddRule = { navController.navigate(EditRuleRoute()) },
                             onEditRule = { navController.navigate(EditRuleRoute(it)) },
-                            onOpenLog = { navController.navigate(LogRoute) },
+                            onOpenSettings = { navController.navigate(SettingsRoute) },
                         )
                     }
                     composable<EditRuleRoute> { entry ->
@@ -45,11 +49,18 @@ class MainActivity : ComponentActivity() {
                             onDone = { navController.popBackStack() },
                         )
                     }
-                    composable<LogRoute> {
-                        LogScreen(onBack = { navController.popBackStack() })
+                    composable<SettingsRoute> {
+                        SettingsScreen(updates, container.settings, onBack = { navController.popBackStack() })
                     }
                 }
+                UpdateDialog(updates)
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Not only when the app starts: the monitor keeps the process alive for weeks.
+        ssidNotifierApp.container.updates.opened()
     }
 }

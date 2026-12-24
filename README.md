@@ -11,7 +11,13 @@ nothing fails silently.
 ## Install
 
 Download the APK of the [latest release](https://github.com/Johboh/ssid-notifier/releases/latest) on the phone
-and open it. Android asks once if your browser may install apps. To update, do the same again.
+and open it. Android asks once if your browser may install apps.
+
+When you open the app, it looks for a newer release here, at most once an hour, shows what is new and can
+install it. A setting turns that off. The app checks that the download is complete, newer, and signed with the
+same key as the app you have. Android asks once if SSID Notifier may install apps.
+
+Version 0.1.0 can't do this yet: update it by installing the new APK the same way as the first time.
 
 ## What you can configure
 
@@ -42,7 +48,8 @@ Several rules can use the same network. The editor can send a test request.
 
 ## Log
 
-The log screen has two tabs:
+The gear on the main screen opens the settings, which show the version and look for updates, and
+below them the log. It has two tabs:
 
 - **Requests**: every request with its status (sent, retrying, failed, replaced) and every
   attempt with its time, HTTP status or error, and the network it went out on.
@@ -83,7 +90,8 @@ Dependency versions are pinned in `build.gradle.kts` and `app/build.gradle.kts`.
 
 ## Releasing
 
-1. Raise `appVersion` in `app/build.gradle.kts`, commit and push.
+1. Raise `appVersion` in `app/build.gradle.kts`, move what is under `Unreleased` in [CHANGELOG.md](CHANGELOG.md) to
+   the new version, commit and push. The app shows those lines when it offers the update.
 2. Push a tag with the same version: `git tag v0.1.1 && git push origin v0.1.1`. Or make a release with a new
    tag on GitHub.
 
