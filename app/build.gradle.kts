@@ -9,6 +9,9 @@ plugins {
     id("androidx.room")
 }
 
+// The one place for the version. A release has a tag with the same number: v0.1.0.
+val appVersion = "0.1.0"
+
 android {
     namespace = "com.fjun.ssidnotifier"
     compileSdk {
@@ -21,8 +24,9 @@ android {
         // API 31 is the first with FLAG_INCLUDE_LOCATION_INFO and job stop reasons.
         minSdk = 31
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        // 0.1.0 is 100, 1.2.3 is 10203: a later version is always a higher number.
+        versionCode = appVersion.split(".").map(String::toInt).let { (major, minor, patch) -> major * 10_000 + minor * 100 + patch }
+        versionName = appVersion
     }
 
     // Release signing comes from keystore.properties in the repository root, which is not

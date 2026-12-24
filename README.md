@@ -8,6 +8,14 @@ It is built to be reliable: every connection to a configured network ends in eit
 request or a recorded failure that is retried, and everything the app does is logged so that
 nothing fails silently.
 
+## Install
+
+Download the APK of the [latest release](https://github.com/Johboh/ssid-notifier/releases/latest) on the phone
+and open it. Android asks once if your browser may install apps. To update, do the same again.
+
+If Google Play Protect says that it hasn't seen the app before, choose *Scan app*: that is because the app comes
+from here and not from Google Play.
+
 ## What you can configure
 
 Each **rule** says what to send when the phone connects to one network:
@@ -75,3 +83,16 @@ Requires JDK 17 or later (Android Studio's bundled JDK works) and the Android SD
 
 Debug builds install as `com.fjun.ssidnotifier.debug`, so they can sit next to a release build.
 Dependency versions are pinned in `build.gradle.kts` and `app/build.gradle.kts`.
+
+## Releasing
+
+1. Raise `appVersion` in `app/build.gradle.kts`, commit and push.
+2. Push a tag with the same version: `git tag v0.1.1 && git push origin v0.1.1`. Or make a release with a new
+   tag on GitHub.
+
+GitHub then runs the tests, builds and signs the APK, and adds it to the release of that tag. Every push to
+`main` is tested as well.
+
+The signing key is in the secrets of the GitHub environment `release`, which only tags starting with `v` can use:
+`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. To sign a build on your own computer, put
+`storeFile`, `storePassword`, `keyAlias` and `keyPassword` in a file `keystore.properties` in this folder; git ignores it.
