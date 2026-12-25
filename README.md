@@ -71,6 +71,13 @@ working:
 | Notifications | To tell you when a request couldn't be sent. |
 | Local network access (Android 17+) | Needed for endpoints on your home network, such as `192.168.x.x` or `*.local`. Without it, those requests time out. |
 
+## Backup
+
+The rules and the settings are part of Android's own backup, and move along when you set up a new phone. The log
+and the requests that were still waiting are not. Because a rule can hold a token, the backup in your Google
+account needs a screen lock, with which Android encrypts it. On the new phone, open the app once: it only starts
+to watch the Wi-Fi then, and asks for the permissions.
+
 ## Requirements
 
 - Android 12 (API 31) or later. Built and tested for Android 17 (API 37).

@@ -20,8 +20,10 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun logDao(): LogDao
 
     companion object {
+        const val NAME = "ssid-notifier.db"
+
         fun build(context: Context): AppDatabase =
-            Room.databaseBuilder(context, AppDatabase::class.java, "ssid-notifier.db").build()
+            Room.databaseBuilder(context, AppDatabase::class.java, NAME).build()
     }
 }
 
