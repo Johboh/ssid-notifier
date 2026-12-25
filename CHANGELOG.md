@@ -3,6 +3,10 @@
 Every line under a version is shown in the app's update dialog, so keep them short and about the app.
 Changes that are not released yet go under `## Unreleased`, at the top.
 
+## 0.2.2
+
+- A link to the project on GitHub in the settings
+
 ## 0.2.1
 
 - Your rules and settings are in Android's backup, and move along to a new phone. Open the app once there
