@@ -86,7 +86,7 @@ fun HomeScreen(
                 title = { Text("SSID Notifier") },
                 actions = {
                     IconButton(onClick = onOpenSettings) {
-                        Icon(Icons.Default.Settings, contentDescription = "Settings and log")
+                        Icon(Icons.Default.Settings, contentDescription = "Settings")
                     }
                 },
             )

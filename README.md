@@ -17,7 +17,7 @@ When you open the app, it looks for a newer release here, at most once an hour, 
 install it. A setting turns that off. The app checks that the download is complete, newer, and signed with the
 same key as the app you have. Android asks once if SSID Notifier may install apps.
 
-To try new changes before they are released, choose Beta under "Which versions to install" in the settings. You
+To try new changes before they are released, choose Beta in the settings, under Updates. You
 then get the betas and the releases, whichever is newest. Android can't go back to an older version: if you choose
 Stable again, you keep the beta until the next release.
 
@@ -52,8 +52,7 @@ Several rules can use the same network. The editor can send a test request.
 
 ## Log
 
-The gear on the main screen opens the settings, which show the version and look for updates, and
-below them the log. It has two tabs:
+The gear on the main screen opens the settings, and **Log** is at the top there. It has two tabs:
 
 - **Requests**: every request with its status (sent, retrying, failed, replaced) and every
   attempt with its time, HTTP status or error, and the network it went out on.

@@ -6,6 +6,7 @@ Changes that are not released yet go under `## Unreleased`, at the top.
 ## Unreleased
 
 - You can choose in the settings to get betas: versions with new changes, before they are released
+- The settings are now in groups, and the log has a page of its own
 
 ## 0.2.2
 

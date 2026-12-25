@@ -11,6 +11,7 @@ import androidx.navigation.toRoute
 import com.fjun.ssidnotifier.ssidNotifierApp
 import com.fjun.ssidnotifier.ui.edit.RuleEditScreen
 import com.fjun.ssidnotifier.ui.home.HomeScreen
+import com.fjun.ssidnotifier.ui.settings.LogScreen
 import com.fjun.ssidnotifier.ui.settings.SettingsScreen
 import com.fjun.ssidnotifier.ui.theme.SsidNotifierTheme
 import com.fjun.ssidnotifier.ui.update.UpdateDialog
@@ -25,6 +26,9 @@ private data class EditRuleRoute(val ruleId: Long = 0)
 
 @Serializable
 private object SettingsRoute
+
+@Serializable
+private object LogRoute
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,8 +54,14 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     composable<SettingsRoute> {
-                        SettingsScreen(updates, container.settings, onBack = { navController.popBackStack() })
+                        SettingsScreen(
+                            updates,
+                            container.settings,
+                            onOpenLog = { navController.navigate(LogRoute) },
+                            onBack = { navController.popBackStack() },
+                        )
                     }
+                    composable<LogRoute> { LogScreen(onBack = { navController.popBackStack() }) }
                 }
                 UpdateDialog(updates)
             }
