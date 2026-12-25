@@ -20,7 +20,18 @@ class AppSettings(context: Context) {
         _updateCheck.value = on
     }
 
+    private val _betas = MutableStateFlow(prefs.getBoolean(KEY_BETAS, false))
+
+    /** Get betas too. Off: only the released versions. */
+    val betas: StateFlow<Boolean> = _betas.asStateFlow()
+
+    fun setBetas(on: Boolean) {
+        prefs.edit { putBoolean(KEY_BETAS, on) }
+        _betas.value = on
+    }
+
     private companion object {
         const val KEY_UPDATE_CHECK = "update_check"
+        const val KEY_BETAS = "betas"
     }
 }

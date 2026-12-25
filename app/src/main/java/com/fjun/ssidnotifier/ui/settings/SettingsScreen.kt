@@ -20,7 +20,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -36,6 +39,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -72,6 +77,7 @@ fun SettingsScreen(updates: Updates, settings: AppSettings, onBack: () -> Unit) 
     val events by viewModel.events.collectAsStateWithLifecycle()
     val problemsOnly by viewModel.problemsOnly.collectAsStateWithLifecycle()
     val updateCheck by settings.updateCheck.collectAsStateWithLifecycle()
+    val betas by settings.betas.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(0) }
 
     Scaffold(
@@ -88,6 +94,12 @@ fun SettingsScreen(updates: Updates, settings: AppSettings, onBack: () -> Unit) 
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             VersionSetting(updates, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            if (updates.supported) {
+                VersionsSetting(betas) {
+                    settings.setBetas(it)
+                    updates.channelChanged()
+                }
+            }
             SwitchSetting("Check for updates when the app opens", updateCheck, settings::setUpdateCheck)
             ProjectLink()
             SectionTitle("Log", Modifier.padding(horizontal = 16.dp))
@@ -117,6 +129,39 @@ private fun SwitchSetting(title: String, checked: Boolean, onChange: (Boolean) -
         Switch(checked = checked, onCheckedChange = null)
     }
 }
+
+/** Stable or Beta. */
+@Composable
+private fun VersionsSetting(betas: Boolean, onChange: (Boolean) -> Unit) {
+    var menu by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            Modifier.fillMaxWidth().clickable { menu = true }.padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Which versions to install", style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    versionsText(betas),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+        }
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            for (choice in listOf(false, true)) {
+                DropdownMenuItem(text = { Text(versionsText(choice)) }, onClick = {
+                    menu = false
+                    if (choice != betas) onChange(choice)
+                })
+            }
+        }
+    }
+}
+
+private fun versionsText(betas: Boolean) = if (betas) "Beta: also new changes that are not released yet" else "Stable: only released versions"
 
 /** Opens the page of the app on GitHub. */
 @Composable

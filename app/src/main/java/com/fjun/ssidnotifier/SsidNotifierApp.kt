@@ -67,6 +67,7 @@ class AppContainer(context: Context) {
             scope = appScope,
             log = { log.info(LogCategory.SYSTEM, "Updates: $it") },
             mayLook = { settings.updateCheck.value },
+            wantsBeta = { settings.betas.value },
         )
     }
 }
